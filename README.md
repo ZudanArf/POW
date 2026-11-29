@@ -53,7 +53,7 @@ Your weapons attack **automatically**, so you can focus on hopping around the va
 All 3D models, comic cel/halftone shaders, and original chiptune music are generated directly in code — keeping the initial download super lightweight (~300 KB) with zero external 3D or audio packs.
 
 - **Built with:** TypeScript, Three.js, Vite, WebGL2, Web Audio API
-- **Leaderboard:** Works locally via `localStorage` out of the box, with optional global leaderboard support for Vercel (`api/leaderboard.js` + Upstash Redis) or PHP hosting (`public/api/leaderboard.php`).
+- **Leaderboard:** Works locally via `localStorage` out of the box, with optional global leaderboard support for Cloudflare Pages (`functions/api/leaderboard.js` + D1), Vercel (`api/leaderboard.js` + Upstash Redis), or PHP hosting (`public/api/leaderboard.php`).
 
 ### Run Locally (Node.js 18+)
 

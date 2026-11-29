@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:vercel": "vite build && node -e \"const fs=require('fs');fs.rmSync('dist/api',{recursive:true,force:true});fs.rmSync('dist/.htaccess',{force:true})\"",
+    "build:vercel": "vite build && node -e \"const fs=require('fs');fs.rmSync('dist/api',{recursive:true,force:true});fs.rmSync('dist/.htaccess',{force:true});fs.rmSync('dist/_headers',{force:true})\"",
+    "build:cf": "vite build && node -e \"const fs=require('fs');fs.rmSync('dist/api',{recursive:true,force:true});fs.rmSync('dist/.htaccess',{force:true})\"",
     "build:artifact": "ARTIFACT=1 vite build",
     "typecheck": "tsc --noEmit -p .",
     "preview": "vite preview --port 4173"

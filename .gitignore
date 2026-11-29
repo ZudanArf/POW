@@ -4,6 +4,7 @@ dist-artifact
 *.zip
 *.log
 .vercel
+.wrangler
 .env
 .env.*
 !.env.example

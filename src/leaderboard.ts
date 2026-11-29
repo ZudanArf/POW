@@ -1,4 +1,4 @@
-// Leaderboard (PRD A17): lokal (localStorage) + global opsional via api/leaderboard.php.
+// Leaderboard (PRD A17): lokal (localStorage) + global opsional via api/leaderboard (Cloudflare/Vercel) atau api/leaderboard.php.
 export interface Entry { name: string; score: number; time: number; kills: number; level: number; loop: number; bosses: number; bossPts: number; weapon: string; date: number; id?: string; wave?: number }
 
 export const calcScore = (kills: number, seconds: number, bossPts: number, level: number, wave = 0) => Math.floor(10 * kills + 5 * Math.floor(seconds) + 1000 * bossPts + 50 * level + 300 * wave);
@@ -7,11 +7,12 @@ export const NAME_RE = /^[\p{L}\p{N} _\-]{1,12}$/u;
 export const cleanName = (s: string) => s.replace(/[^\p{L}\p{N} _\-]/gu, '').trim().slice(0, 12);
 
 const KEY = 'pow.scores';
-const API = 'api/leaderboard.php';
+const APIS = ['api/leaderboard', 'api/leaderboard.php'];
 
 export class Leaderboard {
   globalOk: boolean | null = null; // null = belum dicek
   private cache: Entry[] | null = null;
+  private api = APIS[0];
 
   local(): Entry[] {
     try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
@@ -35,21 +36,25 @@ export class Leaderboard {
   async fetchGlobal(force = false): Promise<Entry[] | null> {
     if (this.cache && !force) return this.cache;
     if (location.protocol === 'file:') { this.globalOk = false; return null; }
-    try {
-      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 5000);
-      const r = await fetch(API, { cache: 'no-store', signal: ctl.signal });
-      clearTimeout(to);
-      if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error('no api');
-      const j = await r.json();
-      if (!j || !Array.isArray(j.top)) throw new Error('bad');
-      this.globalOk = true; this.cache = j.top; return j.top;
-    } catch { this.globalOk = false; return null; }
+    const urls = this.globalOk ? [this.api] : APIS;
+    for (const url of urls) {
+      try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 5000);
+        const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+        clearTimeout(to);
+        if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) continue;
+        const j = await r.json();
+        if (!j || !Array.isArray(j.top)) continue;
+        this.api = url; this.globalOk = true; this.cache = j.top; return j.top;
+      } catch { /* coba endpoint berikutnya */ }
+    }
+    this.globalOk = false; return null;
   }
 
   async submit(e: Entry): Promise<{ ok: boolean; rank?: number; err?: string }> {
     if (this.globalOk === false) return { ok: false, err: 'off' };
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) });
+      const r = await fetch(this.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) return { ok: false, err: j.err || String(r.status) };
       this.cache = j.top || null; this.globalOk = true;

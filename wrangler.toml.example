@@ -1,0 +1,12 @@
+# Contoh konfigurasi Wrangler jika ingin deploy/uji lewat CLI (`npx wrangler pages ...`).
+# Jika deploy lewat Cloudflare Dashboard (GitHub), tidak perlu menyalin file ini — cukup atur
+# Build command (`npm run build:cf`), Output (`dist`), dan D1 Binding (`DB`) di Dashboard.
+
+name = "paws-of-war"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pow-leaderboard"
+database_id = "ISI_DENGAN_DATABASE_ID_D1_KAMU"
