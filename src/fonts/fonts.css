@@ -1,0 +1,4 @@
+/* Font disubset ke Latin + Latin-1 (id/en/es/pt) → lebih kecil. Jepang memakai font sistem. Lisensi: OFL (Bangers, Fredoka). */
+@font-face { font-family: 'Bangers'; font-style: normal; font-display: swap; font-weight: 400; src: url(./bangers-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-display: swap; font-weight: 500; src: url(./fredoka-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-display: swap; font-weight: 700; src: url(./fredoka-latin-700-normal.woff2) format('woff2'); }

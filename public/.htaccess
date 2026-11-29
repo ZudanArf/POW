@@ -1,0 +1,22 @@
+# POW! Paws of War — konfigurasi Apache/cPanel (Hostinger, Niagahoster, dll.)
+# Kompresi gzip untuk file teks
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+# MIME type font
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType font/woff .woff
+  AddType application/javascript .js
+</IfModule>
+
+# Cache: file di /assets punya hash di namanya -> aman di-cache 1 tahun.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

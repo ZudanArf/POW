@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#5b3a29" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>POW! Paws of War</title>
+<meta name="description" content="A comic-style 3D horde survivor: Sir Meow the wizard cat fights hordes of dogs &amp; skeletons. Free, lightweight, runs in the browser." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 26 L16 6 L28 20 L36 20 L48 6 L52 26 Q58 58 32 58 Q6 58 12 26Z' fill='%23f29b38' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E" />
+<style>
+  :root { --ink:#1b1210; --paper:#fbf1dc; --red:#e2422d; --yellow:#ffd23f; --orange:#f08a24; --cyan:#3fc1d6; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#2a1a12; overflow:hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color:var(--ink); user-select:none; -webkit-user-select:none; touch-action:none; }
+  #game { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  /* ---------- LOADING SCREEN cozy (tampil sebelum JS dimuat) ---------- */
+  #loading { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; font-family:"Fredoka","Nunito","Trebuchet MS",system-ui,sans-serif;
+      background: radial-gradient(circle at 50% 35%, #fde3b8 0%, #f4b46e 50%, #c9683a 100%); transition: opacity .5s ease; }
+  #loading.hide { opacity:0; pointer-events:none; }
+  #loading::before { content:""; position:absolute; inset:0; opacity:.18; background-image: radial-gradient(#7a3a1a 1.4px, transparent 1.6px); background-size: 11px 11px; }
+  .ld-leaf { position:absolute; top:-10%; font-size:26px; animation: fall linear infinite; opacity:.9; }
+  @keyframes fall { to { transform: translate(60px, 120vh) rotate(540deg); } }
+  .ld-panel { position:relative; width:min(520px, 90vw); background:#fff6e9; border:3px solid #5b3a29; border-radius:24px; box-shadow: 0 6px 0 rgba(91,58,41,.3), 0 18px 40px rgba(91,58,41,.3); padding:26px 26px 20px; text-align:center; }
+  .ld-title { font-weight:700; font-size:clamp(42px, 10vw, 68px); line-height:.95; margin:0; color:#fff6e9; -webkit-text-stroke: 4px #5b3a29; paint-order: stroke fill; text-shadow: 0 5px 0 #f08a3c, 0 8px 0 #5b3a29; }
+  .ld-sub { font-weight:600; font-size:clamp(14px, 3.4vw, 17px); margin:10px 0 18px; color:#7a5240; }
+  .ld-track { position:relative; height:26px; border:3px solid #5b3a29; border-radius:999px; background:#f1e4cf; overflow:visible; }
+  .ld-fill { position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px; transition: width .25s ease; background: repeating-linear-gradient(45deg, #f08a3c 0 12px, #f59e42 12px 24px); }
+  .ld-potato { position:absolute; top:-34px; left:0%; width:34px; height:40px; transform: translateX(-50%); transition:left .25s ease; }
+  .ld-potato svg { animation: ldbob .35s steps(2) infinite; }
+  @keyframes ldbob { 0%{ transform: translateY(0) rotate(-6deg);} 100%{ transform: translateY(-5px) rotate(6deg);} }
+  .ld-row { display:flex; justify-content:space-between; margin-top:10px; font-weight:600; font-size:14px; color:#7a5240; }
+  .ld-tip { min-height:40px; margin-top:12px; font-size:14px; font-weight:500; background:#fdeedb; border:2px solid #e8cfae; border-radius:14px; padding:8px 12px; color:#5b3a29; }
+  #ld-start { display:none; margin:16px auto 0; font-family:inherit; font-weight:700; font-size:22px; padding:12px 30px; background:#f08a3c; color:#fff; border:3px solid #5b3a29; border-radius:999px; box-shadow: 0 4px 0 #5b3a29; cursor:pointer; text-shadow:0 2px 0 rgba(91,58,41,.35); animation: ldpulse .8s ease-in-out infinite alternate; }
+  @keyframes ldpulse { from { transform: scale(1);} to { transform: scale(1.05);} }
+  .ld-err { display:none; margin-top:12px; color:#fff; background:#d8586b; border:2px solid #5b3a29; border-radius:12px; padding:8px; font-weight:600; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui"></div>
+
+<div id="loading"><span class="ld-leaf" style="left:8%;animation-duration:9s">🍁</span><span class="ld-leaf" style="left:30%;animation-duration:12s;animation-delay:-4s">🍂</span><span class="ld-leaf" style="left:62%;animation-duration:10s;animation-delay:-7s">🍁</span><span class="ld-leaf" style="left:85%;animation-duration:13s;animation-delay:-2s">🍂</span>
+  <div class="ld-panel">
+    <h1 class="ld-title">Paws of War</h1>
+    <div class="ld-sub">🍁 POW! · 🐾</div>
+    <div class="ld-track">
+      <div class="ld-fill" id="ld-fill"></div>
+      <div class="ld-potato" id="ld-potato">
+        <svg viewBox="0 0 34 40" width="34" height="40"><path d="M4 26 Q4 14 17 14 Q30 14 30 26 Q30 38 17 38 Q4 38 4 26Z" fill="#f5a14a" stroke="#5b3a29" stroke-width="2.5"/><circle cx="12" cy="26" r="2.5" fill="#2a1a16"/><circle cx="22" cy="26" r="2.5" fill="#2a1a16"/><path d="M1 16 L33 16 L27 13 Q22 2 13 0 Q16 7 10 13Z" fill="#4f5878" stroke="#5b3a29" stroke-width="2"/><circle cx="27" cy="14" r="2.6" fill="#ffc2d1"/></svg>
+      </div>
+    </div>
+    <div class="ld-row"><span id="ld-stage">…</span><span id="ld-pct">0%</span></div>
+    <div class="ld-tip" id="ld-tip"></div>
+    <button id="ld-start">KLIK UNTUK MULAI</button>
+    <div class="ld-err" id="ld-err"></div>
+  </div>
+</div>
+
+<script>
+  // Progres awal palsu-tapi-jujur: bergerak pelan sampai bundle JS siap (maks 35%).
+  (function(){
+    var p = 0, fill = document.getElementById('ld-fill'), pot = document.getElementById('ld-potato'), pct = document.getElementById('ld-pct');
+    window.__ldSet = function(v, label){ p = Math.max(p, v); fill.style.width = p + '%'; pot.style.left = p + '%'; pct.textContent = Math.round(p) + '%'; if (label) document.getElementById('ld-stage').textContent = label; };
+    window.__ldTimer = setInterval(function(){ if (p < 35) window.__ldSet(p + (35 - p) * 0.08); }, 120);
+    // v0.9: English is the default for everyone; old saves switch to English once
+    try { if (localStorage.getItem('pow.langV') !== '2') { localStorage.setItem('pow.lang', 'en'); localStorage.setItem('pow.langV', '2'); } } catch (e) {}
+    var L = 'en'; try { L = (localStorage.getItem('pow.lang') || 'en').slice(0,2); } catch (e) {}
+    var T = {
+      id: ['Tips: senjata menyerang otomatis. Fokus bergerak!', 'Tips: musuh yang terlempar menabrak musuh lain. BOWLING!', 'Tips: SPACE lompat, SHIFT dash (kebal sesaat).', 'Tips: wave makin ramai — kalahkan boss tiap 5 wave!', 'Tips: tombol keyboard bisa diganti di Pengaturan.', 'KLIK UNTUK MULAI'],
+      en: ['Tip: weapons attack automatically. Focus on moving!', 'Tip: launched enemies knock others down. BOWLING!', 'Tip: SPACE jumps, SHIFT dashes (brief invulnerability).', 'Tip: waves keep growing — a boss arrives every 5 waves!', 'Tip: every key can be rebound in Settings.', 'CLICK TO START'],
+      es: ['Consejo: las armas atacan solas. ¡Muévete!', 'Consejo: los enemigos lanzados derriban a otros. ¡BOLOS!', 'Consejo: ESPACIO salta, SHIFT esquiva.', 'Consejo: cada 5 oleadas llega un jefe.', 'Consejo: las teclas se cambian en Ajustes.', 'CLIC PARA EMPEZAR'],
+      pt: ['Dica: as armas atacam sozinhas. Foque em se mover!', 'Dica: inimigos arremessados derrubam outros. BOLICHE!', 'Dica: ESPAÇO pula, SHIFT esquiva.', 'Dica: a cada 5 ondas chega um chefe.', 'Dica: as teclas podem ser trocadas em Configurações.', 'CLIQUE PARA COMEÇAR'],
+      ja: ['ヒント: 武器は自動で攻撃。移動に集中！', 'ヒント: 吹き飛んだ敵が他の敵を倒す。ボウリング！', 'ヒント: SPACEでジャンプ、SHIFTでダッシュ。', 'ヒント: 5ウェーブごとにボスが来る！', 'ヒント: キーは設定で変更できる。', 'クリックしてスタート']
+    };
+    var tips = (T[L] || T.en).slice(0, 5); document.getElementById('ld-start').textContent = (T[L] || T.en)[5]; document.getElementById('ld-tip').textContent = tips[0];
+    var ti = 0;
+    window.__ldTips = setInterval(function(){ var el = document.getElementById('ld-tip'); if (!el) { clearInterval(window.__ldTips); return; } ti = (ti + 1) % tips.length; el.textContent = tips[ti]; }, 3000);
+    var c = document.createElement('canvas');
+    if (!c.getContext('webgl2')) { var e = document.getElementById('ld-err'); e.style.display = 'block'; e.textContent = L === 'id' ? 'Browser kamu belum mendukung WebGL2. Coba Chrome, Edge, atau Firefox terbaru.' : 'Your browser does not support WebGL2. Try the latest Chrome, Edge or Firefox.'; }
+  })();
+</script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
